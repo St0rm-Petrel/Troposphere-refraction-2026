@@ -1,6 +1,7 @@
 #include "refraction_model.h"
 #include <cmath>
 #include <numbers>
+#include <algorithm>
 
 using namespace std;
 
@@ -38,7 +39,7 @@ double RefractionModelK1::K(double h_a, double h_s, double R) {
 }
 
 
-double RefractionModelAnaliticalType1::K(double h_a, double h_s, double R) {
+double RefractionModelAnalyticalAverageK::K(double h_a, double h_s, double R) {
     // Get values from atmosphere model
     double N_s = atmosphere.N_s();
     double H_b = atmosphere.H();
@@ -55,7 +56,7 @@ double RefractionModelAnaliticalType1::K(double h_a, double h_s, double R) {
     return part_4;
 }
 
-double RefractionModelAnaliticalType2::K(double h_a, double h_s, double R) {
+double RefractionModelAnalyticalAverageP::K(double h_a, double h_s, double R) {
     // Get values from atmosphere model
     double N_s = atmosphere.N_s();
     double H_b = atmosphere.H();
@@ -71,4 +72,57 @@ double RefractionModelAnaliticalType2::K(double h_a, double h_s, double R) {
     double part_5 = 1 / part_4;
 
     return part_5;
+}
+
+double RefractionModelComputationalAverageK::K(double h_a, double h_s, double R) {
+    // Гарантируем, что интегрируем от меньшей высоты к большей
+    double h_start = min(h_a, h_s);
+    double h_end = max(h_a, h_s);
+    double Integral = 0.0;
+    int steps_num = pow(10, 3);
+    double delta_h = (h_end - h_start) / steps_num;
+    double h = h_start;
+    RefractionModelK43 simple_model;
+    double psi_0 = simple_model.calculate(h_a, h_s,  R).psi_d;
+    for (int i = 0; i < steps_num; ++i) {
+        double derivative = pow(10, -6) * (atmosphere.N_h(h + delta_h) - atmosphere.N_h(h)) / delta_h;
+        double part = R_e * cos(psi_0) / (1 + pow(10, -6) * atmosphere.N_h(h)) * derivative;
+        Integral += 1 / (1 + part) * delta_h;
+        h += delta_h;
+    }
+    Integral /= (h_end - h_start);
+    return Integral;
+}
+
+double RefractionModelComputationalAverageP::K(double h_a, double h_s, double R) {
+    double h_start = min(h_a, h_s);
+    double h_end = max(h_a, h_s);
+    if (h_start == h_end) return 1.0;
+
+    double Integral = 0.0;
+    int steps_num = 1000; // Шаг ~10 метров
+    double delta_h = (h_end - h_start) / steps_num;
+    double h = h_start;
+    
+    RefractionModelK43 simple_model;
+    double psi_0 = simple_model.calculate(h_a, h_s, R).psi_d;
+
+    for (int i = 0; i < steps_num; ++i) {
+        double derivative = pow(10, -6) * (atmosphere.N_h(h + delta_h) - atmosphere.N_h(h)) / delta_h;
+        
+        // 1. Считаем ro (радиус кривизны) по формуле 2.33
+        double ro = -(1 + pow(10,-6) * atmosphere.N_h(h)) / cos(psi_0) / derivative;
+        
+        // 2. Сразу переводим ro в k
+        double k_h = 1.0 / (1.0 - R_e / ro);
+        
+        // 3. Добавляем в интеграл именно k_h
+        Integral += k_h * delta_h;
+        
+        h += delta_h;
+    }
+    
+    // Усредняем уже готовые значения k
+    Integral /= (h_end - h_start);
+    return Integral;
 }
