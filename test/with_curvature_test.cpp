@@ -7,6 +7,8 @@
 
 #include "qcustomplot.h"
 
+#include <fstream> 
+
 namespace tt = boost::test_tools;
 namespace utf = boost::unit_test;
 
@@ -65,8 +67,8 @@ BOOST_AUTO_TEST_CASE(plot_analytical_kp_comparison, *utf::label("plot")) {
     const double h_min = 300, h_max = 15000;
     QVector<double> x(N), y(N);
     ExpAtmModel15k atmosphere(313, 0.0);
-    RefractionModelAnaliticalType1 model1(atmosphere);
-    RefractionModelAnaliticalType2 model2(atmosphere);
+    RefractionModelAnalyticalAverageK model1(atmosphere);
+    RefractionModelAnalyticalAverageP model2(atmosphere);
 
     std::vector<RefractionModelWithCurvature*> models {&model1, &model2};
     std::vector<QColor> colors {Qt::blue, Qt::green};
@@ -105,6 +107,74 @@ BOOST_AUTO_TEST_CASE(plot_analytical_kp_comparison, *utf::label("plot")) {
 
     a.exec();
 }
+
+BOOST_AUTO_TEST_CASE(plot_computational_average_kp, *utf::label("plot")) {
+    int argc = 1;
+    char *argv[] = {"tests"};
+    QApplication a(argc, argv);
+
+    QCustomPlot customPlot = QCustomPlot();
+    customPlot.resize(640, 480);
+
+    // Настройки графика
+    customPlot.legend->setVisible(true);
+    customPlot.xAxis->setLabel("k_avg");
+    customPlot.yAxis->setLabel("Height, km"); // Или "Height, m" в зависимости от того, как делите
+
+    const int N = 1000;
+    const double h_min = 300.0;
+    const double h_max = 30000.0; // В методичке график до 30 км
+
+    // Создаем модель атмосферы.
+    // На графике 2.33 из методички используется N_s = 313.
+    ExpAtmModel15k atmosphere(313, 0.0);
+
+    // ВАШИ НОВЫЕ МОДЕЛИ
+    RefractionModelComputationalAverageK modelK(atmosphere);
+    RefractionModelComputationalAverageP modelP(atmosphere);
+
+    QVector<double> x_k(N), x_p(N), y(N);
+
+    for (int i = 0; i < N; ++i) {
+        // Высота (ось Y)
+        y[i] = h_min + i * (h_max - h_min) / (N - 1);
+
+        // Считаем K и P.
+        // Внимание: здесь мы считаем от h_a = y[i] до h_s = 0 (как в аналитическом тесте)
+        // или наоборот, в зависимости от того, как вы реализовали логику в методах.
+        x_k[i] = modelK.K(y[i], 0.0, 1.2 * h_max);
+        x_p[i] = modelP.K(y[i], 0.0, 1.2 * h_max); // Убедитесь, что метод называется K
+    }
+
+    // Добавляем график для K (синий)
+    customPlot.addGraph();
+    customPlot.graph(0)->setPen(QPen(Qt::blue));
+    customPlot.graph(0)->setName("Average K");
+    customPlot.graph(0)->setData(x_k, y);
+
+    // Добавляем график для P (зеленый)
+    customPlot.addGraph();
+    customPlot.graph(1)->setPen(QPen(Qt::green));
+    customPlot.graph(1)->setName("Average P");
+    customPlot.graph(1)->setData(x_p, y);
+
+    // Настраиваем логарифмическую ось Y, как на рисунке 2.33
+    customPlot.yAxis->setScaleType(QCPAxis::stLogarithmic);
+    QSharedPointer<QCPAxisTickerLog> logTicker(new QCPAxisTickerLog);
+    customPlot.yAxis->setTicker(logTicker);
+
+    // Задаем диапазоны осей как на картинке
+    customPlot.yAxis->setRange(300, 30000);
+    customPlot.xAxis->setRange(1.05, 1.40);
+
+    customPlot.setInteractions(QCP::iRangeDrag | QCP::iRangeZoom | QCP::iSelectPlottables);
+
+    //customPlot.show();
+    //СОХРАНЕНИЕ В ФАЙЛ:
+    customPlot.savePng("/app/build/my_plot.png", 800, 600);
+    //a.exec();
+}
+
 #endif
 
 BOOST_AUTO_TEST_SUITE_END()
