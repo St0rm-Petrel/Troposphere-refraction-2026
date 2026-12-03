@@ -26,9 +26,11 @@ private:
                    double psi_d,
                    double psi_g,
                    double d,
-                   double R,
                    QColor color);
-    void draw_ray(double x_start, double y_start, double x_end, double y_end, QColor color);
+    void draw_ray(QPointF point,
+                  double angle,
+                  double len,
+                  QColor color);
     void draw_point(double x, double y, QColor color);
     void cout_results(const CalculatedResult &res, const CalculatedResult &res_rev);
 

@@ -104,7 +104,7 @@ AtmModel *AtmosphereSelection::create_atmospheric_model()
 
     else if (index == 1)
     {
-        return new SegAtmModel(get_Ns_seg(), get_h_seg(), get_N1_seg());
+        return new SegAtmModel(get_Ns_seg(), get_h_seg());
     }
     /*
         else if (index == 2)
