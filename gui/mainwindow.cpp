@@ -11,6 +11,8 @@ MainWindow::MainWindow(QWidget *parent)
     // рассчитать
     connect(ui->count_button, &QPushButton::clicked,
             this, &MainWindow::CalculateButton);
+
+    ui->graph->setInteractions(QCP::iRangeDrag | QCP::iRangeZoom);
 }
 
 void MainWindow::CalculateButton()
@@ -45,12 +47,12 @@ void MainWindow::CalculateButton()
     AtmModel *atmModelRev = ui->rev_atm_sel->create_atmospheric_model();
     // CalculatedResult res = calc.calculate_direct(h_a, h_s, r, refrModel, atmModel);
 
-    double R = 6371000; // заглушка! потом вытащить из модели рефракции?
-
-    ui->graph->setInteractions(QCP::iRangeDrag | QCP::iRangeZoom);
     ui->graph->clearItems();
-    draw_plot(h_a, h_s, res.psi_d, res.psi_g, res.d, R, Qt::blue);
-    draw_plot(h_a, h_s, res_rev.psi_d, res_rev.psi_g, res_rev.psi_d, R, Qt::red);
+    draw_plot(h_a, h_s, res.psi_d, res.psi_g, res.d, Qt::blue);
+    draw_plot(h_a, h_s, res_rev.psi_d, res_rev.psi_g, res_rev.d, Qt::red);
+    ui->graph->rescaleAxes();
+    ui->graph->xAxis->scaleRange(1.1);
+    ui->graph->yAxis->scaleRange(1.1);
 
     delete refrModelRev;
     delete atmModelRev;
@@ -73,43 +75,29 @@ void MainWindow::cout_results(const CalculatedResult &res, const CalculatedResul
     ui->tableWidget->setItem(2, 2, new QTableWidgetItem(QString::number(abs(res.d-res_rev.d))));
 }
 
-void MainWindow::draw_ray(double x_start, double y_start, double x_end, double y_end, QColor color)
+void MainWindow::draw_ray(QPointF point, double angle, double len, QColor color)
 {
-    double k = 0.2; // какую часть линии рисовать
+    QLineF vector(point, point + QPointF(len, 0));
+    vector.setAngle(angle * 180.0 / M_PI);
 
-    double stop_x = x_start + k * (x_end - x_start);
-    double stop_y = y_start + k * (y_end - y_start);
+    auto *line = new QCPItemLine(ui->graph);
 
-    QCPItemLine *ray1 = new QCPItemLine(ui->graph);
-    ray1->start->setCoords(x_start, y_start);
-    ray1->end->setCoords(stop_x, stop_y);
+    line->start->setCoords(vector.p1().x(), vector.p1().y());
+    line->end->setCoords(vector.p2().x(), vector.p2().y());
 
-    // цвета
-    QPen pen;
-    pen.setWidth(2);
-    pen.setColor(color);
-    ray1->setPen(pen);
-
-    ray1->setHead(QCPLineEnding::esSpikeArrow);
+    line->setPen(QPen(color, 2));
+    line->setHead(QCPLineEnding::esSpikeArrow);
 }
 
 void MainWindow::draw_point(double x, double y, QColor color)
 {
-    double size = 10.0;
+    QCPGraph *point = ui->graph->addGraph();
 
-    QCPItemEllipse *point = new QCPItemEllipse(ui->graph);
-    point->topLeft->setCoords(x - size, y + size);
-    point->bottomRight->setCoords(x + size, y - size);
+    point->setLineStyle(QCPGraph::lsNone);
+    point->setScatterStyle(
+        QCPScatterStyle(QCPScatterStyle::ssDisc, QPen(color), QBrush(color), 8));
 
-    QPen pen;
-    pen.setColor(color);
-    pen.setWidth(1);
-    point->setPen(pen);
-
-    QBrush brush;
-    brush.setColor(color);
-    brush.setStyle(Qt::SolidPattern);
-    point->setBrush(brush);
+    point->addData(x, y);
 }
 
 void MainWindow::draw_plot(double h_a,
@@ -117,30 +105,14 @@ void MainWindow::draw_plot(double h_a,
                            double psi_d,
                            double psi_g,
                            double d,
-                           double R,
                            QColor color)
 {
-    // получить данные координат
-    double psi_e = psi_d - psi_g;
-    double x1 = 0.0;
-    double y1 = h_a;
-    double x2 = (R + h_s) * sin(psi_e);
-    double y2 = (R + h_s) * cos(psi_e) - R;
-    draw_ray(x1, y1, x2, y2, color); // луч РЛС прямая
-    draw_ray(x2, y2, x1, y1, color); // луч цель прямая
-    draw_point(x1, y1, Qt::black);
-    draw_point(x2, y2, Qt::black);
 
-    // оси
-    double min_x = std::min({x1, x2});
-    double max_x = std::max({x1, x2});
-    double min_y = std::min({y1, y2});
-    double max_y = std::max({y1, y2});
-    ui->graph->xAxis->setRange(min_x - 100, max_x + 100);
-    ui->graph->yAxis->setRange(min_y - 100, max_y + 100);
-
-    ui->graph->rescaleAxes();
-    ui->graph->replot();
+    double len = d / 2;
+    draw_ray(QPointF(0, h_a), -psi_d, len, color);       // луч РЛС прямая
+    draw_ray(QPointF(d, h_s), M_PI - psi_g, len, color); // луч цель прямая
+    draw_point(0, h_a, Qt::black);
+    draw_point(d, h_s, Qt::black);
 }
 
 MainWindow::~MainWindow()
