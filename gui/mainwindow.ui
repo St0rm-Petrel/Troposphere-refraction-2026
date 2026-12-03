@@ -59,17 +59,17 @@
         </attribute>
         <row>
          <property name="text">
-          <string>Угол места</string>
+          <string>Угол места, °</string>
          </property>
         </row>
         <row>
          <property name="text">
-          <string>Угол скольжения</string>
+          <string>Угол скольжения, °</string>
          </property>
         </row>
         <row>
          <property name="text">
-          <string>Дальность</string>
+          <string>Дальность, м</string>
          </property>
         </row>
         <column>
@@ -89,7 +89,7 @@
         </column>
        </widget>
       </widget>
-      <widget class="QWidget" name="">
+      <widget class="QWidget" name="layoutWidget">
        <layout class="QVBoxLayout" name="verticalLayout">
         <item>
          <widget class="QToolBox" name="toolBox">

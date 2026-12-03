@@ -19,7 +19,7 @@
      <item>
       <widget class="QLabel" name="label_29">
        <property name="text">
-        <string>Высота цели</string>
+        <string>Высота цели, м</string>
        </property>
       </widget>
      </item>
@@ -31,6 +31,9 @@
        <property name="maximum">
         <double>15000.000000000000000</double>
        </property>
+       <property name="value">
+        <double>10000.000000000000000</double>
+       </property>
       </widget>
      </item>
     </layout>
@@ -40,7 +43,7 @@
      <item>
       <widget class="QLabel" name="label_28">
        <property name="text">
-        <string>Высота РЛС</string>
+        <string>Высота РЛС, м</string>
        </property>
       </widget>
      </item>
@@ -52,6 +55,9 @@
        <property name="maximum">
         <double>15000.000000000000000</double>
        </property>
+       <property name="value">
+        <double>1000.000000000000000</double>
+       </property>
       </widget>
      </item>
     </layout>
@@ -61,7 +67,7 @@
      <item>
       <widget class="QLabel" name="label_30">
        <property name="text">
-        <string>Прямолинейная наклонная дальность</string>
+        <string>Прямолинейная наклонная дальность, м</string>
        </property>
       </widget>
      </item>
@@ -69,6 +75,9 @@
       <widget class="QDoubleSpinBox" name="rev_r">
        <property name="maximum">
         <double>100000.000000000000000</double>
+       </property>
+       <property name="value">
+        <double>20000.000000000000000</double>
        </property>
       </widget>
      </item>
