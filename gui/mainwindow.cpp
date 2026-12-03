@@ -62,17 +62,17 @@ void MainWindow::CalculateButton()
 
 void MainWindow::cout_results(const CalculatedResult &res, const CalculatedResult &res_rev)
 {
-    ui->tableWidget->setItem(0, 1, new QTableWidgetItem(QString::number(res.psi_d)));
-    ui->tableWidget->setItem(1, 1, new QTableWidgetItem(QString::number(res.psi_g)));
+    ui->tableWidget->setItem(0, 1, new QTableWidgetItem(QString::number(res.psi_d * 180.0 / M_PI)));
+    ui->tableWidget->setItem(1, 1, new QTableWidgetItem(QString::number(res.psi_g * 180.0 / M_PI)));
     ui->tableWidget->setItem(2, 1, new QTableWidgetItem(QString::number(res.d)));
 
-    ui->tableWidget->setItem(0, 0, new QTableWidgetItem(QString::number(res_rev.psi_d)));
-    ui->tableWidget->setItem(1, 0, new QTableWidgetItem(QString::number(res_rev.psi_g)));
+    ui->tableWidget->setItem(0, 0, new QTableWidgetItem(QString::number(res_rev.psi_d * 180.0 / M_PI)));
+    ui->tableWidget->setItem(1, 0, new QTableWidgetItem(QString::number(res_rev.psi_g * 180.0 / M_PI)));
     ui->tableWidget->setItem(2, 0, new QTableWidgetItem(QString::number(res_rev.d)));
 
-    ui->tableWidget->setItem(0, 2, new QTableWidgetItem(QString::number(abs(res.psi_d-res_rev.psi_d))));
-    ui->tableWidget->setItem(1, 2, new QTableWidgetItem(QString::number(abs(res.psi_g-res_rev.psi_g))));
-    ui->tableWidget->setItem(2, 2, new QTableWidgetItem(QString::number(abs(res.d-res_rev.d))));
+    ui->tableWidget->setItem(0, 2, new QTableWidgetItem(QString::number(abs(res.psi_d - res_rev.psi_d) * 180.0 / M_PI)));
+    ui->tableWidget->setItem(1, 2, new QTableWidgetItem(QString::number(abs(res.psi_g - res_rev.psi_g) * 180.0 / M_PI)));
+    ui->tableWidget->setItem(2, 2, new QTableWidgetItem(QString::number(abs(res.d - res_rev.d))));
 }
 
 void MainWindow::draw_ray(QPointF point, double angle, double len, QColor color)
