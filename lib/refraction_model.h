@@ -41,20 +41,37 @@ public:
     double K(double h_a, double h_s, double R) override;
 };
 
-class RefractionModelAnaliticalType1: public RefractionModelWithCurvature {
+class RefractionModelAnalyticalAverageK: public RefractionModelWithCurvature {
 public:
-    RefractionModelAnaliticalType1(ExpAtmModel& atmosphere) : atmosphere(atmosphere) {};
+    RefractionModelAnalyticalAverageK(ExpAtmModel& atmosphere) : atmosphere(atmosphere) {};
     double K(double h_a, double h_s, double R) override;
 private:
     ExpAtmModel& atmosphere;
 };
 
-class RefractionModelAnaliticalType2: public RefractionModelWithCurvature {
+class RefractionModelAnalyticalAverageP: public RefractionModelWithCurvature {
 public:
-    RefractionModelAnaliticalType2(ExpAtmModel& atmosphere) : atmosphere(atmosphere) {};
+    RefractionModelAnalyticalAverageP(ExpAtmModel& atmosphere) : atmosphere(atmosphere) {};
     double K(double h_a, double h_s, double R) override;
 private:
     ExpAtmModel& atmosphere;
 };
+
+class RefractionModelComputationalAverageK: public RefractionModelWithCurvature {
+public:
+    RefractionModelComputationalAverageK(AtmModel& atmosphere) : atmosphere(atmosphere) {};
+    double K(double h_a, double h_s, double R) override;
+private:
+    AtmModel& atmosphere;
+};
+
+class RefractionModelComputationalAverageP: public RefractionModelWithCurvature {
+public:
+    RefractionModelComputationalAverageP(AtmModel& atmosphere) : atmosphere(atmosphere) {};
+    double K(double h_a, double h_s, double R) override;
+private:
+    AtmModel& atmosphere;
+};
+
 
 #endif  // REFRACTION_MODEL_H
