@@ -28,8 +28,37 @@ void MainWindow::CalculateButton()
     double r = ui->dir_geom_input->get_r();
 
     Calculate calc;
-    RefractionModel *refrModel = ui->dir_refr_sel->create_refraction_model();
     AtmModel *atmModel = ui->dir_atm_sel->create_atmospheric_model();
+
+    if (atmModel == nullptr)
+    {
+        return;
+    }
+
+    RefractionModel *refrModel = nullptr;
+
+    if (refr_index == 3 || refr_index == 4)
+    {
+        ExpAtmModel *expAtm = dynamic_cast<ExpAtmModel *>(atmModel);
+
+        if (expAtm == nullptr)
+        {
+            QMessageBox::warning(
+                this,
+                "Ошибка",
+                "Для выбранной модели преломления необходима экспоненциальная модель атмосферы.");
+            delete atmModel;
+            return;
+        }
+
+        refrModel = ui->dir_refr_sel->create_refraction_model(*expAtm);
+    }
+
+    else
+    {
+        refrModel = ui->dir_refr_sel->create_refraction_model();
+    }
+
     CalculatedResult res = calc.calculate_direct(h_a, h_s, r, refrModel, atmModel);
 
     delete refrModel;
@@ -38,15 +67,47 @@ void MainWindow::CalculateButton()
     // обратная задача
 
     CalculatedResult res_rev;
-    res_rev.psi_d = res.psi_d + (3.14 / 180.0);
-    res_rev.psi_g = res.psi_g;
+    res_rev.psi_d = res.psi_d;
+    res_rev.psi_g = res.psi_g + (3.14 / 180.0);
     res_rev.d = res.d + 10;
+    Calculate calc_rev;
+    AtmModel *atmModel_rev = ui->rev_atm_sel->create_atmospheric_model();
 
-    // Calculate calc;
-    RefractionModel *refrModelRev = ui->rev_refr_sel->create_refraction_model();
-    AtmModel *atmModelRev = ui->rev_atm_sel->create_atmospheric_model();
-    // CalculatedResult res = calc.calculate_direct(h_a, h_s, r, refrModel, atmModel);
+    if (atmModel_rev == nullptr)
+    {
+        return;
+    }
 
+    RefractionModel *refrModel_rev = nullptr;
+
+    if (refr_index_rev == 3 || refr_index_rev == 4)
+    {
+        ExpAtmModel *expAtm = dynamic_cast<ExpAtmModel *>(atmModel_rev);
+
+        if (expAtm == nullptr)
+        {
+            QMessageBox::warning(
+                this,
+                "Ошибка",
+                "Для выбранной модели преломления необходима экспоненциальная модель атмосферы.");
+            delete atmModel_rev;
+            return;
+        }
+
+        refrModel_rev = ui->rev_refr_sel->create_refraction_model(*expAtm);
+    }
+
+    else
+    {
+        refrModel_rev = ui->rev_refr_sel->create_refraction_model();
+    }
+
+    //CalculatedResult res = calc_rev.calculate_direct(h_a, h_s, r, refrModel, atmModel);*/
+
+    delete refrModel_rev;
+    delete atmModel_rev;
+
+    ui->graph->clearGraphs();
     ui->graph->clearItems();
     draw_plot(h_a, h_s, res.psi_d, res.psi_g, res.d, Qt::blue);
     draw_plot(h_a, h_s, res_rev.psi_d, res_rev.psi_g, res_rev.d, Qt::red);
