@@ -38,11 +38,6 @@
        <string>ГОСТ</string>
       </property>
      </item>
-     <item>
-      <property name="text">
-       <string>Модель с численным интегрированием</string>
-      </property>
-     </item>
     </widget>
    </item>
    <item row="2" column="0">
@@ -156,6 +151,9 @@
                <property name="maximum">
                 <double>15000.000000000000000</double>
                </property>
+               <property name="value">
+                <double>1000.000000000000000</double>
+               </property>
               </widget>
              </item>
              <item>
@@ -169,6 +167,9 @@
               <widget class="QDoubleSpinBox" name="ns_exp_input_10">
                <property name="maximum">
                 <double>15000.000000000000000</double>
+               </property>
+               <property name="value">
+                <double>100.000000000000000</double>
                </property>
               </widget>
              </item>
@@ -209,6 +210,9 @@
                <property name="maximum">
                 <double>15000.000000000000000</double>
                </property>
+               <property name="value">
+                <double>1000.000000000000000</double>
+               </property>
               </widget>
              </item>
              <item>
@@ -222,6 +226,9 @@
               <widget class="QDoubleSpinBox" name="ns_exp_input_15">
                <property name="maximum">
                 <double>1000.000000000000000</double>
+               </property>
+               <property name="value">
+                <double>100.000000000000000</double>
                </property>
               </widget>
              </item>
@@ -260,6 +267,9 @@
              <property name="maximum">
               <double>15000.000000000000000</double>
              </property>
+             <property name="value">
+              <double>1000.000000000000000</double>
+             </property>
             </widget>
            </item>
            <item row="2" column="0">
@@ -273,6 +283,9 @@
             <widget class="QDoubleSpinBox" name="ns_exp_input_0">
              <property name="maximum">
               <double>15000.000000000000000</double>
+             </property>
+             <property name="value">
+              <double>100.000000000000000</double>
              </property>
             </widget>
            </item>
