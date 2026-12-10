@@ -24,10 +24,26 @@ RefractionModel *RefractionSelection::create_refraction_model()
     {
     case 0:
         return new RefractionModelWithoutCurvature();
-        /*
     case 1:
-        return new RefractionModelK43();*/
+        return new RefractionModelK1();
+    case 2:
+        return new RefractionModelK43();
     default:
         return new RefractionModelWithoutCurvature();
+    }
+}
+
+RefractionModel *RefractionSelection::create_refraction_model(
+    ExpAtmModel &atmosphere)
+{
+    int index = get_refr_index();
+    switch (index)
+    {
+    case 3:
+        return new RefractionModelAnaliticalType1(atmosphere);
+    case 4:
+        return new RefractionModelAnaliticalType2(atmosphere);
+    default:
+        return nullptr;
     }
 }
