@@ -1,7 +1,7 @@
 #include "seg_atm_model.h"
 #include <cmath>
 
-double SegAtmModel::N_h(double h) {
+double SegAtmModel::N_h(double h) const {
   double delta_N = (0 - 0.00732) * std::exp(0.005577 * N_s_);
   double N1 = N_s_ + 1000.0 * delta_N;
   if (h <= (h_s_ + 1000)) {

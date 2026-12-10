@@ -1,7 +1,7 @@
 #include "linear_interpolation.h"
 #include <stdexcept>
 
-double Linear_interpolation::operator()(double h) {
+double Linear_interpolation::operator()(double h) const {
   if (h < (hs_)[0]) {
     throw std::runtime_error(
         "Interpolation process failed because of inapropriate data");

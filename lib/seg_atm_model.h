@@ -12,7 +12,7 @@ public:
   // h : studied height, m
   // N_s : refractive index at the Earth's surface, dimensionless quantity
   // h_s : height of the target above the surface of the spherical Earth, m
-  double N_h(double h) override;
+  double N_h(double h) const override;
 
 private:
   double N_s_;
