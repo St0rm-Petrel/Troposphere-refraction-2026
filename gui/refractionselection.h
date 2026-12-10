@@ -16,6 +16,7 @@ class RefractionSelection : public QWidget
 public:
     explicit RefractionSelection(QWidget *parent = nullptr);
     RefractionModel *create_refraction_model();
+    RefractionModel *create_refraction_model(ExpAtmModel &atmosphere);
     int get_refr_index() const;
     ~RefractionSelection();
 
