@@ -111,12 +111,11 @@ void MainWindow::CalculateButton()
     ui->graph->clearItems();
     draw_plot(h_a, h_s, res.psi_d, res.psi_g, res.d, Qt::blue);
     draw_plot(h_a, h_s, res_rev.psi_d, res_rev.psi_g, res_rev.d, Qt::red);
+    draw_plot(h_a, h_s_rev, res_rev.psi_d, res_rev.psi_g, res_rev.d, Qt::red);
     ui->graph->rescaleAxes();
     ui->graph->xAxis->scaleRange(1.1);
     ui->graph->yAxis->scaleRange(1.1);
-
-    delete refrModelRev;
-    delete atmModelRev;
+    ui->graph->replot();
 
     cout_results(res, res_rev);
 };
@@ -170,8 +169,9 @@ void MainWindow::draw_plot(double h_a,
 {
 
     double len = d / 2;
-    draw_ray(QPointF(0, h_a), -psi_d, len, color);       // луч РЛС прямая
-    draw_ray(QPointF(d, h_s), M_PI - psi_g, len, color); // луч цель прямая
+    double sign = h_a < h_s? -1.0 : 1.0;
+    draw_ray(QPointF(0, h_a), -sign * psi_d, len, color);       // луч РЛС прямая
+    draw_ray(QPointF(d, h_s), M_PI - sign * psi_g, len, color); // луч цель прямая
     draw_point(0, h_a, Qt::black);
     draw_point(d, h_s, Qt::black);
 }
