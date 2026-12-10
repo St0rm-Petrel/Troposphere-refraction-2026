@@ -3,13 +3,13 @@
 
 #include "angle_diff_calculator.h"
 #include "exp_atm_model.h"
+#include <memory>
 
 class AngleAnalyticalCalculator : public AngleDifferenceCalculator {
 public:
-  AngleAnalyticalCalculator(double N_s, double h_s, double H)
-      : model_(N_s, h_s, H) {}
+  AngleAnalyticalCalculator(ExpAtmModel model) : model_(model) {}
 
-  double integral_hs_ha(double h_s, double h_a, double N_s) override;
+  double integral_hs_ha(double h_s, double h_a) override;
 
 private:
   ExpAtmModel model_;

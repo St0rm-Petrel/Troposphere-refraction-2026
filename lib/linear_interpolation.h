@@ -13,7 +13,7 @@ public:
           "Size of height and values' vectors should be equal");
   };
 
-  double operator()(double h);
+  double operator()(double h) const;
 
 private:
   std::vector<double> hs_;

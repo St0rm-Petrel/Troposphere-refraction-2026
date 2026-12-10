@@ -7,12 +7,11 @@ double dh = 100.0;
 
 ReturnValue AngleDifferenceCalculator::calculate_d_and_psi_d(double psi_g,
                                                              double h_s,
-                                                             double h_a,
-                                                             double N_s) {
+                                                             double h_a) {
   ReturnValue result;
 
   double cospsi_d =
-      cos(psi_g) * (Re + h_s) / (Re + h_a) / exp(integral_hs_ha(h_s, h_a, N_s));
+      cos(psi_g) * (Re + h_s) / (Re + h_a) / exp(integral_hs_ha(h_s, h_a));
 
   result.psi_d = std::acos(cospsi_d);
 

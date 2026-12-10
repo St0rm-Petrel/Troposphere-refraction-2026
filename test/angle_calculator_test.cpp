@@ -1,4 +1,5 @@
 #include "../lib/angle_comp_calculator.h"
+#include "../lib/seg_atm_model.h"
 #include "qcustomplot.h"
 #include <QApplication>
 #include <QColor>
@@ -8,6 +9,7 @@
 #include <QVector>
 
 #include <cmath>
+#include <memory>
 #include <vector>
 
 #if !defined(WIN32)
@@ -59,7 +61,8 @@ BOOST_AUTO_TEST_CASE(plot_angle_diff_vs_height, *utf::label("plot")) {
     double N_s = Ns_values[i];
     QColor color = colors[i];
 
-    AngleComputationalCalculator calc(N_s, h_s);
+    auto model = std::make_shared<const SegAtmModel>(N_s, h_s);
+    AngleComputationalCalculator calc(model);
 
     for (size_t j = 0; j < psi_g_values_deg.size(); ++j) {
       double psi_g_deg = psi_g_values_deg[j];
@@ -71,7 +74,8 @@ BOOST_AUTO_TEST_CASE(plot_angle_diff_vs_height, *utf::label("plot")) {
 
         y[k] = h_a / 1000.0;
 
-        double psi_d_rad = calc.calculate_d_and_psi_d(psi_g_rad, h_s, h_a, N_s);
+        double psi_d_rad =
+            calc.calculate_d_and_psi_d(psi_g_rad, h_s, h_a).psi_d;
         double psi_d_deg = psi_d_rad * 180.0 / pi;
 
         x[k] = std::abs(psi_d_deg - psi_g_deg);

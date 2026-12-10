@@ -15,7 +15,7 @@ public:
   // hs - vector of known heights, m
   // P - vector P(h), mbar
   // T - vector T(h), K
-  double N_h(double h) override;
+  double N_h(double h) const override;
 
 private:
   InterpolatorType interpolator_T;
