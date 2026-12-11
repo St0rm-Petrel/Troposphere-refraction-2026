@@ -104,7 +104,6 @@ BOOST_AUTO_TEST_CASE(plot_analytical_kp_comparison, *utf::label("plot")) {
 
     customPlot.show();
     customPlot.resize(640, 480);
-
     a.exec();
 }
 
@@ -168,8 +167,8 @@ BOOST_AUTO_TEST_CASE(plot_analytical_vs_computational_k, *utf::label("plot")) {
 
     customPlot.setInteractions(QCP::iRangeDrag | QCP::iRangeZoom | QCP::iSelectPlottables);
 
-    // СОХРАНЯЕМ В PNG
-    customPlot.savePng("/app/build/comparison_k.png", 800, 600);
+    customPlot.show();
+    a.exec(); 
 }
 
 BOOST_AUTO_TEST_CASE(plot_analytical_vs_computational_p, *utf::label("plot")) {
@@ -225,8 +224,30 @@ BOOST_AUTO_TEST_CASE(plot_analytical_vs_computational_p, *utf::label("plot")) {
 
     customPlot.setInteractions(QCP::iRangeDrag | QCP::iRangeZoom | QCP::iSelectPlottables);
 
-    // СОХРАНЯЕМ В ДРУГОЙ ФАЙЛ, ЧТОБЫ НЕ ПЕРЕЗАПИСАТЬ ГРАФИК K
-    customPlot.savePng("/app/build/comparison_p.png", 800, 600);
+    customPlot.show();
+    a.exec(); 
+}
+
+BOOST_AUTO_TEST_CASE(ComputationalK_EqualHeights) {
+    ExpAtmModel15k atmosphere(313, 0.0);
+    RefractionModelComputationalAverageK model(atmosphere);
+    
+    // Если высоты равны, преломления нет, k = 1.0
+    BOOST_CHECK_CLOSE(model.K(1000.0, 1000.0, 5000.0), 1.0, 1e-6);
+    
+    // Проверка для очень маленькой разности (меньше 10^-3)
+    BOOST_CHECK_CLOSE(model.K(1000.0, 1000.0001, 5000.0), 1.0, 1e-6);
+}
+
+BOOST_AUTO_TEST_CASE(ComputationalP_EqualHeights) {
+    ExpAtmModel15k atmosphere(313, 0.0);
+    RefractionModelComputationalAverageP model(atmosphere);
+    
+    // Если высоты равны, преломления нет, k = 1.0
+    BOOST_CHECK_CLOSE(model.K(1000.0, 1000.0, 5000.0), 1.0, 1e-6);
+    
+    // Проверка для очень маленькой разности (меньше 10^-3)
+    BOOST_CHECK_CLOSE(model.K(1000.0, 1000.0001, 5000.0), 1.0, 1e-6);
 }
 
 #endif

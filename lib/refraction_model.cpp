@@ -40,6 +40,8 @@ double RefractionModelK1::K(double h_a, double h_s, double R) {
 
 
 double RefractionModelAnalyticalAverageK::K(double h_a, double h_s, double R) {
+    if (abs(h_a -h_s) < pow(10, -3)) return 1.0;
+    
     // Get values from atmosphere model
     double N_s = atmosphere.N_s();
     double H_b = atmosphere.H();
@@ -57,6 +59,8 @@ double RefractionModelAnalyticalAverageK::K(double h_a, double h_s, double R) {
 }
 
 double RefractionModelAnalyticalAverageP::K(double h_a, double h_s, double R) {
+    if (abs(h_a - h_s) < pow(10, -3)) return 1.0;
+
     // Get values from atmosphere model
     double N_s = atmosphere.N_s();
     double H_b = atmosphere.H();
@@ -78,8 +82,10 @@ double RefractionModelComputationalAverageK::K(double h_a, double h_s, double R)
     // Гарантируем, что интегрируем от меньшей высоты к большей
     double h_start = min(h_a, h_s);
     double h_end = max(h_a, h_s);
+    if (abs(h_a - h_s) < pow(10, -3)) return 1.0;
+
     double Integral = 0.0;
-    int steps_num = pow(10, 3);
+    int steps_num = min(1000, int((h_s - h_a) / 1.0));
     double delta_h = (h_end - h_start) / steps_num;
     double h = h_start;
     RefractionModelK43 simple_model;
@@ -90,17 +96,17 @@ double RefractionModelComputationalAverageK::K(double h_a, double h_s, double R)
         Integral += 1 / (1 + part) * delta_h;
         h += delta_h;
     }
-    Integral /= (h_end - h_start);
+    double k_avg = Integral / (h_end - h_start);
     return Integral;
 }
 
 double RefractionModelComputationalAverageP::K(double h_a, double h_s, double R) {
     double h_start = min(h_a, h_s);
     double h_end = max(h_a, h_s);
-    if (h_start == h_end) return 1.0;
+    if (abs(h_a - h_s) < pow(10, -3)) return 1.0;
 
     double Integral = 0.0;
-    int steps_num = 1000; // Шаг ~10 метров
+    int steps_num = min(1000, int((h_s - h_a) / 1.0));
     double delta_h = (h_end - h_start) / steps_num;
     double h = h_start;
     
@@ -110,19 +116,15 @@ double RefractionModelComputationalAverageP::K(double h_a, double h_s, double R)
     for (int i = 0; i < steps_num; ++i) {
         double derivative = pow(10, -6) * (atmosphere.N_h(h + delta_h) - atmosphere.N_h(h)) / delta_h;
         
-        // 1. Считаем ro (радиус кривизны) по формуле 2.33
+        // Считаем ro (радиус кривизны) по формуле 2.33
         double ro = -(1 + pow(10,-6) * atmosphere.N_h(h)) / cos(psi_0) / derivative;
-        
-        // 2. Сразу переводим ro в k
-        double k_h = 1.0 / (1.0 - R_e / ro);
-        
-        // 3. Добавляем в интеграл именно k_h
-        Integral += k_h * delta_h;
-        
+        Integral += ro * delta_h;
         h += delta_h;
     }
     
-    // Усредняем уже готовые значения k
-    Integral /= (h_end - h_start);
-    return Integral;
+    // Усредняем - находим  ro_avg
+    double ro_avg = Integral / (h_end - h_start);
+    //Считаем k_avg
+    double k_avg = 1 / (1 - R_e / ro_avg);
+    return k_avg;
 }
