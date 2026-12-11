@@ -40,9 +40,9 @@ RefractionModel *RefractionSelection::create_refraction_model(
     switch (index)
     {
     case 3:
-        return new RefractionModelAnaliticalType1(atmosphere);
+        return new RefractionModelAnalyticalAverageK(atmosphere);
     case 4:
-        return new RefractionModelAnaliticalType2(atmosphere);
+        return new RefractionModelAnalyticalAverageP(atmosphere);
     default:
         return nullptr;
     }
