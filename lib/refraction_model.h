@@ -9,9 +9,17 @@ struct CalculatedResult {
     double psi_g;
 };
 
+struct ReverseResult {
+    double h_s;
+    double d;
+    double psi_g;
+};
+
+
 class RefractionModel {
 public:
     virtual CalculatedResult calculate(double h_a, double h_s, double R) = 0;
+    virtual ReverseResult reverse(double h_a, double psi_d, double R);
     virtual ~RefractionModel() = default;
 
     static constexpr double R_e = 6378000;

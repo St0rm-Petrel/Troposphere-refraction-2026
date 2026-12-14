@@ -14,6 +14,62 @@ CalculatedResult RefractionModelWithoutCurvature::calculate(double h_a, double h
     return {d, psi_d, psi_d};
 }
 
+ReverseResult RefractionModel::reverse(double h_a, double psi_d, double R) {
+    // Section 3, p. 62. Heights and ranges are in metres.
+    constexpr double min_height = -500.0;
+    constexpr double max_height = 15000.0;
+    constexpr double max_range = 1000000.0;
+    constexpr double half_pi = 1.57079632679489661923;
+    constexpr double angle_tolerance = 1e-10; // radians
+
+    // Forward models can reject equal heights, the opposite altitude
+    // ordering, or a path beyond the grazing limit.
+    auto evaluate = [&](double h_s, CalculatedResult& ray) {
+        ray = calculate(h_a, h_s, R);
+        return std::isfinite(ray.psi_d) && std::isfinite(ray.d);
+    };
+
+    ReverseResult result{};
+    auto solve = [&](int direction) {
+        double inner = h_a;
+        double outer = direction < 0 ? std::max(min_height, h_a - R)
+                                     : std::min(max_height, h_a + R);
+        // Test both endpoints explicitly, including vertical rays.
+        double h_s = outer;
+        for (int i = 0; i < 64; ++i) {
+            CalculatedResult ray{};
+            if (evaluate(h_s, ray)) {
+                const double error = ray.psi_d - psi_d;
+                if (std::abs(error) <= angle_tolerance) {
+                    result = {h_s, ray.d, ray.psi_g};
+                    return true;
+                }
+                // Signed depression decreases with increasing altitude.
+                if (direction * error > 0)
+                    inner = h_s;
+                else
+                    outer = h_s;
+            } else if (h_s != outer) {
+                // On the direct branch, the missing grazing rays lie
+                // on the side closest to equal heights.
+                inner = h_s;
+            }
+
+            if (inner == outer)
+                break;
+            h_s = (inner + outer) / 2;
+            if (i > 0 && (h_s == inner || h_s == outer))
+                break;
+        }
+        return false;
+    };
+
+    // Curvature allows positive depression even when h_s is above h_a.
+    const int first = psi_d < 0 ? 1 : -1;
+    if (solve(first) || solve(-first))
+        return result;
+}
+
 CalculatedResult RefractionModelWithCurvature::calculate(double h_a, double h_s, double R) {
     double k = K(h_a, h_s, R);
     double sin_psi_d = (h_a - h_s) / R * (1.0 - (h_a - h_s) / (2.0 * (k * R_e + h_a)))
