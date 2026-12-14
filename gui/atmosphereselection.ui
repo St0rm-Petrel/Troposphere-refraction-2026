@@ -114,23 +114,6 @@
                </property>
               </widget>
              </item>
-             <item>
-              <widget class="QLabel" name="label_6">
-               <property name="text">
-                <string>Показатель преломления на высоте 1 км N1</string>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QDoubleSpinBox" name="N1_exp_input_3">
-               <property name="maximum">
-                <double>1000.000000000000000</double>
-               </property>
-               <property name="value">
-                <double>318.000000000000000</double>
-               </property>
-              </widget>
-             </item>
             </layout>
            </item>
           </layout>
@@ -170,23 +153,6 @@
                </property>
                <property name="value">
                 <double>100.000000000000000</double>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QLabel" name="label_13">
-               <property name="text">
-                <string>Показатель преломления на высоте 1 км N1</string>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QDoubleSpinBox" name="N1_exp_input_10">
-               <property name="maximum">
-                <double>1000.000000000000000</double>
-               </property>
-               <property name="value">
-                <double>318.000000000000000</double>
                </property>
               </widget>
              </item>
@@ -232,29 +198,19 @@
                </property>
               </widget>
              </item>
-             <item>
-              <widget class="QLabel" name="label_24">
-               <property name="text">
-                <string>Показатель преломления на высоте 1 км N1</string>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QDoubleSpinBox" name="N1_exp_input_15">
-               <property name="maximum">
-                <double>1000.000000000000000</double>
-               </property>
-               <property name="value">
-                <double>318.000000000000000</double>
-               </property>
-              </widget>
-             </item>
             </layout>
            </item>
           </layout>
          </widget>
          <widget class="QWidget" name="page_8">
           <layout class="QGridLayout" name="gridLayout_8">
+           <item row="5" column="0">
+            <widget class="QDoubleSpinBox" name="Nb_exp_input_0">
+             <property name="maximum">
+              <double>1000.000000000000000</double>
+             </property>
+            </widget>
+           </item>
            <item row="0" column="0">
             <widget class="QLabel" name="label_14">
              <property name="text">
@@ -262,13 +218,10 @@
              </property>
             </widget>
            </item>
-           <item row="1" column="0">
-            <widget class="QDoubleSpinBox" name="h_exp_input_0">
-             <property name="maximum">
-              <double>15000.000000000000000</double>
-             </property>
-             <property name="value">
-              <double>1000.000000000000000</double>
+           <item row="6" column="0">
+            <widget class="QLabel" name="label_18">
+             <property name="text">
+              <string>hb</string>
              </property>
             </widget>
            </item>
@@ -289,24 +242,17 @@
              </property>
             </widget>
            </item>
-           <item row="4" column="0">
-            <widget class="QLabel" name="label_16">
-             <property name="text">
-              <string>Показатель преломления на высоте 1 км N1</string>
-             </property>
-            </widget>
-           </item>
-           <item row="5" column="0">
-            <widget class="QDoubleSpinBox" name="N1_exp_input_0">
+           <item row="1" column="0">
+            <widget class="QDoubleSpinBox" name="h_exp_input_0">
              <property name="maximum">
-              <double>1000.000000000000000</double>
+              <double>15000.000000000000000</double>
              </property>
              <property name="value">
-              <double>318.000000000000000</double>
+              <double>1000.000000000000000</double>
              </property>
             </widget>
            </item>
-           <item row="6" column="0">
+           <item row="4" column="0">
             <widget class="QLabel" name="label_17">
              <property name="text">
               <string>Nb</string>
@@ -314,20 +260,6 @@
             </widget>
            </item>
            <item row="7" column="0">
-            <widget class="QDoubleSpinBox" name="Nb_exp_input_0">
-             <property name="maximum">
-              <double>1000.000000000000000</double>
-             </property>
-            </widget>
-           </item>
-           <item row="8" column="0">
-            <widget class="QLabel" name="label_18">
-             <property name="text">
-              <string>hb</string>
-             </property>
-            </widget>
-           </item>
-           <item row="9" column="0">
             <widget class="QDoubleSpinBox" name="hb_exp_input_0">
              <property name="maximum">
               <double>15000.000000000000000</double>
