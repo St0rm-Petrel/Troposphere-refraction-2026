@@ -32,7 +32,7 @@ private:
                   double len,
                   QColor color);
     void draw_point(double x, double y, QColor color);
-    void cout_results(const CalculatedResult &res, const CalculatedResult &res_rev);
+    void cout_results(double h_s, const CalculatedResult &res, const ReverseResult &res_rev);
 
 private slots:
     void CalculateButton();

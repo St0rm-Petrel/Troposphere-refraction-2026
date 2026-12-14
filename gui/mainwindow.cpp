@@ -53,26 +53,28 @@ void MainWindow::CalculateButton()
     ui->graph->clearGraphs();
     ui->graph->clearItems();
     draw_plot(h_a, h_s, res.psi_d, res.psi_g, res.d, Qt::blue);
-    draw_plot(h_a, h_s_rev, res_rev.psi_d, res_rev.psi_g, res_rev.d, Qt::red);
+    draw_plot(h_a, res_rev.h_s, res.psi_d, res_rev.psi_g, res_rev.d, Qt::red);
     ui->graph->rescaleAxes();
     ui->graph->xAxis->scaleRange(1.1);
     ui->graph->yAxis->scaleRange(1.1);
     ui->graph->replot();
 
-    cout_results(res, res_rev);
+    cout_results(h_s, res, res_rev);
 };
 
-void MainWindow::cout_results(const CalculatedResult &res, const CalculatedResult &res_rev)
+void MainWindow::cout_results(double h_s, const CalculatedResult &res, const ReverseResult &res_rev)
 {
-    ui->tableWidget->setItem(0, 1, new QTableWidgetItem(QString::number(res.psi_d * 180.0 / M_PI)));
-    ui->tableWidget->setItem(1, 1, new QTableWidgetItem(QString::number(res.psi_g * 180.0 / M_PI)));
-    ui->tableWidget->setItem(2, 1, new QTableWidgetItem(QString::number(res.d)));
+    // Show original data
+    ui->tableWidget->setItem(0, 0, new QTableWidgetItem(QString::number(h_s)));
+    ui->tableWidget->setItem(1, 0, new QTableWidgetItem(QString::number(res.psi_g * 180.0 / M_PI)));
+    ui->tableWidget->setItem(2, 0, new QTableWidgetItem(QString::number(res.d)));
 
-    ui->tableWidget->setItem(0, 0, new QTableWidgetItem(QString::number(res_rev.psi_d * 180.0 / M_PI)));
-    ui->tableWidget->setItem(1, 0, new QTableWidgetItem(QString::number(res_rev.psi_g * 180.0 / M_PI)));
-    ui->tableWidget->setItem(2, 0, new QTableWidgetItem(QString::number(res_rev.d)));
+    // Show data from reverse calculations
+    ui->tableWidget->setItem(0, 1, new QTableWidgetItem(QString::number(res_rev.h_s)));
+    ui->tableWidget->setItem(1, 1, new QTableWidgetItem(QString::number(res_rev.psi_g * 180.0 / M_PI)));
+    ui->tableWidget->setItem(2, 1, new QTableWidgetItem(QString::number(res_rev.d)));
 
-    ui->tableWidget->setItem(0, 2, new QTableWidgetItem(QString::number(abs(res.psi_d - res_rev.psi_d) * 180.0 / M_PI)));
+    ui->tableWidget->setItem(0, 2, new QTableWidgetItem(QString::number(abs(h_s - res_rev.h_s))));
     ui->tableWidget->setItem(1, 2, new QTableWidgetItem(QString::number(abs(res.psi_g - res_rev.psi_g) * 180.0 / M_PI)));
     ui->tableWidget->setItem(2, 2, new QTableWidgetItem(QString::number(abs(res.d - res_rev.d))));
 }
@@ -111,9 +113,8 @@ void MainWindow::draw_plot(double h_a,
 {
 
     double len = d / 2;
-    double sign = h_a < h_s? -1.0 : 1.0;
-    draw_ray(QPointF(0, h_a), -sign * psi_d, len, color);       // луч РЛС прямая
-    draw_ray(QPointF(d, h_s), M_PI - sign * psi_g, len, color); // луч цель прямая
+    draw_ray(QPointF(0, h_a), psi_d, len, color);       // луч РЛС прямая
+    draw_ray(QPointF(d, h_s), M_PI + psi_g, len, color); // луч цель прямая
     draw_point(0, h_a, Qt::black);
     draw_point(d, h_s, Qt::black);
 }
