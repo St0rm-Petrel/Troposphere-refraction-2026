@@ -37,8 +37,6 @@ public:
     double get_Ns_seg() const;
     double get_h_seg() const;
     double get_N1_seg() const;
-    double get_h_gost_1() const;
-    double get_h_gost_2() const;
 
     void get_gost_table(std::vector<double> &heights,
                        std::vector<double> &pressures,

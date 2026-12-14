@@ -417,47 +417,17 @@
         </widget>
        </item>
        <item row="2" column="0">
-        <widget class="QStackedWidget" name="int_widget">
-         <property name="currentIndex">
-          <number>1</number>
+        <spacer name="verticalSpacer">
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
          </property>
-         <widget class="QWidget" name="page">
-          <layout class="QGridLayout" name="gridLayout_2">
-           <item row="0" column="0">
-            <widget class="QLabel" name="label_21">
-             <property name="text">
-              <string>Исследуемая высота h, м</string>
-             </property>
-            </widget>
-           </item>
-           <item row="1" column="0">
-            <widget class="QDoubleSpinBox" name="h_exp_input_1">
-             <property name="maximum">
-              <double>15000.000000000000000</double>
-             </property>
-            </widget>
-           </item>
-          </layout>
-         </widget>
-         <widget class="QWidget" name="page_2">
-          <layout class="QGridLayout" name="gridLayout_3">
-           <item row="0" column="0">
-            <widget class="QLabel" name="label_22">
-             <property name="text">
-              <string>Исследуемая высота h, м</string>
-             </property>
-            </widget>
-           </item>
-           <item row="1" column="0">
-            <widget class="QDoubleSpinBox" name="h_exp_input_2">
-             <property name="maximum">
-              <double>15000.000000000000000</double>
-             </property>
-            </widget>
-           </item>
-          </layout>
-         </widget>
-        </widget>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>20</width>
+           <height>40</height>
+          </size>
+         </property>
+        </spacer>
        </item>
       </layout>
      </widget>
@@ -467,22 +437,6 @@
  </widget>
  <resources/>
  <connections>
-  <connection>
-   <sender>int_model_combo</sender>
-   <signal>currentIndexChanged(int)</signal>
-   <receiver>int_widget</receiver>
-   <slot>setCurrentIndex(int)</slot>
-   <hints>
-    <hint type="sourcelabel">
-     <x>98</x>
-     <y>127</y>
-    </hint>
-    <hint type="destinationlabel">
-     <x>229</x>
-     <y>257</y>
-    </hint>
-   </hints>
-  </connection>
   <connection>
    <sender>dir_atm_combo</sender>
    <signal>currentIndexChanged(int)</signal>
