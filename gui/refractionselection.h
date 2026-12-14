@@ -2,7 +2,18 @@
 #define REFRACTIONSELECTION_H
 
 #include <QWidget>
+#include <memory>
+#include "angle_diff_calculator.h"
 #include "../lib/refraction_model.h"
+
+// Members are destroyed in reverse order. The model borrows its calculator
+// and some models also borrow the atmosphere directly.
+struct RefractionSetup
+{
+    std::shared_ptr<AtmModel> atmosphere;
+    std::unique_ptr<AngleDifferenceCalculator> calculator;
+    std::unique_ptr<RefractionModel> model;
+};
 
 namespace Ui
 {
@@ -15,8 +26,7 @@ class RefractionSelection : public QWidget
 
 public:
     explicit RefractionSelection(QWidget *parent = nullptr);
-    RefractionModel *create_refraction_model();
-    RefractionModel *create_refraction_model(ExpAtmModel &atmosphere);
+    RefractionSetup create_refraction_model(std::shared_ptr<AtmModel> atmosphere);
     int get_refr_index() const;
     ~RefractionSelection();
 
