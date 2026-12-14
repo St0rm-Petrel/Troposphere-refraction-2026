@@ -18,6 +18,8 @@ set(PROJECT_SOURCES
         angle_comp_calculator.cpp
         angle_analyt_calculator.h
         angle_analyt_calculator.cpp
+        integration_model.h
+        integration_model.cpp
 )
 
 add_library(lib STATIC ${PROJECT_SOURCES})
