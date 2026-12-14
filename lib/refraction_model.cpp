@@ -6,25 +6,24 @@
 using namespace std;
 
 CalculatedResult RefractionModelWithoutCurvature::calculate(double h_a, double h_s, double R) {
-    double d2 = R * R - pow(h_s - h_a, 2.0);
-    double d = pow(d2, 0.5);
-    CalculatedResult answer;
-    answer.d = d;
-    answer.psi_d = asin(abs(h_a - h_s) / R);
-    answer.psi_g = answer.psi_d;
-    return answer;
+    const double dh = h_a - h_s;
+
+    const double d = std::sqrt(R * R - dh * dh);
+    const double psi_d = std::asin(dh / R);
+
+    return {d, psi_d, psi_d};
 }
 
 CalculatedResult RefractionModelWithCurvature::calculate(double h_a, double h_s, double R) {
     double k = K(h_a, h_s, R);
     double sin_psi_d = (h_a - h_s) / R * (1.0 - (h_a - h_s) / (2.0 * (k * R_e + h_a)))
                        + R / (2.0 * (k * R_e + h_a));
-    double sin_psi_g = (h_a - h_s) / R * (1.0 - (h_a - h_s) / (2.0 * (k * R_e + h_s)))
+    double sin_psi_g = (h_a - h_s) / R * (1.0 + (h_a - h_s) / (2.0 * (k * R_e + h_s)))
                        - R / (2.0 * (k * R_e + h_s));
     double psi_d = asin(sin_psi_d);
     double psi_g = asin(sin_psi_g);
     CalculatedResult answer;
-    answer.d = R_e * (psi_d - psi_g);
+    answer.d = (k * R_e + h_s) * (psi_d - psi_g);
     answer.psi_d = psi_d;
     answer.psi_g = psi_g;
     return answer;
@@ -85,19 +84,21 @@ double RefractionModelComputationalAverageK::K(double h_a, double h_s, double R)
     if (abs(h_a - h_s) < pow(10, -3)) return 1.0;
 
     double Integral = 0.0;
-    int steps_num = min(1000, int((h_s - h_a) / 1.0));
+    int steps_num = min(1000, int(abs(h_s - h_a) / 1.0));
     double delta_h = (h_end - h_start) / steps_num;
     double h = h_start;
     RefractionModelK43 simple_model;
-    double psi_0 = simple_model.calculate(h_a, h_s,  R).psi_d;
+    double psi_0 = simple_model.calculate(h_a, h_s, R).psi_d;
     for (int i = 0; i < steps_num; ++i) {
-        double derivative = pow(10, -6) * (atmosphere.N_h(h + delta_h) - atmosphere.N_h(h)) / delta_h;
-        double part = R_e * cos(psi_0) / (1 + pow(10, -6) * atmosphere.N_h(h)) * derivative;
-        Integral += 1 / (1 + part) * delta_h;
+        double derivative = pow(10, -6) * (atmosphere.N_h(h + 0.5 * delta_h) - atmosphere.N_h(h - 0.5 * delta_h)) / delta_h;
+        double p = - (1 + pow(10, -6) * atmosphere.N_h(h)) / cos(psi_0) / derivative;
+        //double part = R_e * cos(psi_0) / (1 + pow(10, -6) * atmosphere.N_h(h)) * derivative;
+        //Integral += 1 / (1 + part) * delta_h;
+        Integral += 1 / (1 - R_e / p) * delta_h;
         h += delta_h;
     }
     double k_avg = Integral / (h_end - h_start);
-    return Integral;
+    return k_avg;
 }
 
 double RefractionModelComputationalAverageP::K(double h_a, double h_s, double R) {
@@ -106,7 +107,7 @@ double RefractionModelComputationalAverageP::K(double h_a, double h_s, double R)
     if (abs(h_a - h_s) < pow(10, -3)) return 1.0;
 
     double Integral = 0.0;
-    int steps_num = min(1000, int((h_s - h_a) / 1.0));
+    int steps_num = min(1000, int(abs(h_s - h_a) / 1.0));
     double delta_h = (h_end - h_start) / steps_num;
     double h = h_start;
     
@@ -114,7 +115,7 @@ double RefractionModelComputationalAverageP::K(double h_a, double h_s, double R)
     double psi_0 = simple_model.calculate(h_a, h_s, R).psi_d;
 
     for (int i = 0; i < steps_num; ++i) {
-        double derivative = pow(10, -6) * (atmosphere.N_h(h + delta_h) - atmosphere.N_h(h)) / delta_h;
+        double derivative = pow(10, -6) * (atmosphere.N_h(h + 0.5 * delta_h) - atmosphere.N_h(h - 0.5 * delta_h)) / delta_h;
         
         // Считаем ro (радиус кривизны) по формуле 2.33
         double ro = -(1 + pow(10,-6) * atmosphere.N_h(h)) / cos(psi_0) / derivative;
