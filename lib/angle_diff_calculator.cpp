@@ -5,17 +5,33 @@
 double Re = 6371000.0;
 double dh = 100.0;
 
-ReturnValue AngleDifferenceCalculator::calculate_d_and_psi_d(double psi_g,
-                                                             double h_s,
-                                                             double h_a) {
-  ReturnValue result;
+ReturnValue AngleDifferenceCalculator::calculate_d_and_psi_d(
+    double psi_g, double h_s, double h_a) {
 
-  double cospsi_d =
-      cos(psi_g) * (Re + h_s) / (Re + h_a) / exp(integral_hs_ha(h_s, h_a));
+    ReturnValue result;
 
-  result.psi_d = std::acos(cospsi_d);
+    auto cos_psi = [&](double h) {
+        return std::cos(psi_g)
+               * (Re + h_s) / (Re + h)
+               * std::exp(-integral_hs_ha(h_s, h));
+    };
 
-  result.d = log((sin(psi_g)) / (sin(result.psi_d)));
+    result.psi_d = std::acos(cos_psi(h_a));
 
-  return result;
+    // (2.47)
+    result.d = 0.0;
+
+    double h = h_s;
+
+    while (h < h_a) {
+        const double step = std::min(dh, h_a - h);
+        const double cospsi = cos_psi(h + step / 2.0);
+
+        result.d += step * cospsi
+                    / std::sqrt(1.0 - cospsi * cospsi);
+
+        h += step;
+    }
+
+    return result;
 }
