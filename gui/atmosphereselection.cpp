@@ -40,9 +40,6 @@ double AtmosphereSelection::get_Ns_seg() const { return ui->ns_seg_input->value(
 double AtmosphereSelection::get_h_seg() const { return ui->h_seg_input->value(); }
 double AtmosphereSelection::get_N1_seg() const { return ui->N1_seg_input->value(); }
 
-double AtmosphereSelection::get_h_gost_1() const { return ui->h_exp_input_1->value(); }
-double AtmosphereSelection::get_h_gost_2() const { return ui->h_exp_input_2->value(); }
-
 // чтение файла для госта
 void AtmosphereSelection::get_gost_table(std::vector<double> &heights,
                                          std::vector<double> &pressures,
@@ -106,23 +103,19 @@ AtmModel *AtmosphereSelection::create_atmospheric_model()
     {
         return new SegAtmModel(get_Ns_seg(), get_h_seg());
     }
-    /*
-        else if (index == 2)
+    else if (index == 2)
+    {
+        int index_gost = get_gost_index();
+        std::vector<double> heights, pressures, temperatures;
+        get_gost_table(heights, pressures, temperatures);
+        switch (index_gost)
         {
-            int index_gost = get_gost_index();
-            std::vector<double> heights, pressures, temperatures;
-            get_gost_table(heights, pressures, temperatures);
-            switch (index_gost)
-            {
-            case 0:
-
-                return new GOSTAtmModel<Linear_interpolation>(heights, pressures, temperatures);
-
-                /*case 1:
-                    return new GOSTAtmModel();
-
-            default:
-                return new GOSTAtmModel<Linear_interpolation>(heights, pressures, temperatures);
-            }
-        }*/
+        case 0:
+        case 1:
+            // Should be Spline interpolation, but that is not implemented
+        default:
+            return new GOSTAtmModel<Linear_interpolation>(heights, pressures, temperatures);
+        }
+    }
+    return nullptr;
 }
