@@ -91,9 +91,13 @@ AtmModel *AtmosphereSelection::create_atmospheric_model()
             return new ExpAtmModel10k(get_Ns_10(), get_h_10());
         case 2:
             return new ExpAtmModel15k(get_Ns_15(), get_h_15());
-            /*
         case 3:
-            */
+            return new ExpAtmModel(ui->ns_exp_input_0->value(),
+                                   ui->h_exp_input_0->value(),
+                                   Hb(ui->ns_exp_input_0->value(),
+                                      ui->h_exp_input_0->value(),
+                                      ui->Nb_exp_input_0->value(),
+                                      ui->hb_exp_input_0->value()));
         default:
             return new ExpAtmModel15k(get_Ns_15(), get_h_15());
         }
