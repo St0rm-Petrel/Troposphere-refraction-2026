@@ -9,6 +9,7 @@ set(PROJECT_SOURCES
         angle_calculator_test.cpp
         angle_analyt_test.cpp
         refraction_plots_test.cpp
+        reverse_solve_test.cpp
 )
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
