@@ -1,7 +1,7 @@
 #ifndef REFRACTION_MODEL_H
 #define REFRACTION_MODEL_H
 
-#include<exp_atm_model.h>
+#include "exp_atm_model.h"
 
 struct CalculatedResult {
     double d;
@@ -13,6 +13,8 @@ class RefractionModel {
 public:
     virtual CalculatedResult calculate(double h_a, double h_s, double R) = 0;
     virtual ~RefractionModel() = default;
+
+    static constexpr double R_e = 6378000;
 };
 
 class RefractionModelWithoutCurvature : public RefractionModel {
@@ -25,8 +27,6 @@ public:
     RefractionModelWithCurvature() = default;   // конструктор без k
     virtual double K(double h_a, double h_s, double R) = 0;
     CalculatedResult calculate(double h_a, double h_s, double R) override;
-
-    static constexpr double R_e = 6378000;
 };
 
 class RefractionModelK43 : public RefractionModelWithCurvature {
