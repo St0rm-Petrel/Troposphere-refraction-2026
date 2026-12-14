@@ -15,4 +15,4 @@ private:
   std::shared_ptr<const AtmModel> model_;
 };
 
-#endif ANGLE_COMP_CALCULATOR
+#endif // ANGLE_COMP_CALCULATOR
