@@ -33,12 +33,33 @@
      </item>
      <item>
       <property name="text">
+       <string>Модель среднего значения k с аппроксимацией</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
        <string>Модель среднего значения k</string>
       </property>
      </item>
      <item>
       <property name="text">
+       <string>Модель среднего радиуса кривизны с аппроксимацией</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
        <string>Модель среднего радиуса кривизны</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string>Итерационное численное интегрирование
+с аппроксимацией</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string>Итерационное численное интегрирование</string>
       </property>
      </item>
     </widget>

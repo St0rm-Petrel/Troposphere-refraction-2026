@@ -1,6 +1,9 @@
 #include "mainwindow.h"
 #include "./ui_mainwindow.h"
 #include <cmath>
+#include <memory>
+#include <QMessageBox>
+#include "refractionselection.h"
 #include <algorithm>
 
 MainWindow::MainWindow(QWidget *parent)
@@ -17,98 +20,35 @@ MainWindow::MainWindow(QWidget *parent)
 
 void MainWindow::CalculateButton()
 {
-    int refr_index = ui->dir_refr_sel->get_refr_index();
-    int atm_index = ui->dir_atm_sel->get_atm_index();
-    int refr_index_rev = ui->rev_refr_sel->get_refr_index();
-    int atm_index_rev = ui->rev_atm_sel->get_atm_index();
-
     // параметры геометрии
     double h_a = ui->dir_geom_input->get_h_a();
     double h_s = ui->dir_geom_input->get_h_s();
     double r = ui->dir_geom_input->get_r();
 
+    auto createSetup = [this](auto *atmSelection, auto *refrSelection) {
+        std::shared_ptr<AtmModel> atmosphere(atmSelection->create_atmospheric_model());
+        auto setup = refrSelection->create_refraction_model(atmosphere);
+        if (!setup.atmosphere)
+            QMessageBox::warning(this, "Ошибка", "Выбранная модель атмосферы недоступна.");
+        else if (!setup.model)
+            QMessageBox::warning(this, "Ошибка",
+                "Выбранная модель преломления недоступна или несовместима с атмосферой.");
+        return setup;
+    };
+
+    auto direct = createSetup(ui->dir_atm_sel, ui->dir_refr_sel);
+    if (!direct.model)
+        return;
+
     Calculate calc;
-    AtmModel *atmModel = ui->dir_atm_sel->create_atmospheric_model();
+    CalculatedResult res = calc.calculate_direct(
+        h_a, h_s, r, direct.model.get(), direct.atmosphere.get());
 
-    if (atmModel == nullptr)
-    {
+    auto inverse = createSetup(ui->rev_atm_sel, ui->rev_refr_sel);
+    if (!inverse.model)
         return;
-    }
 
-    RefractionModel *refrModel = nullptr;
-
-    if (refr_index == 3 || refr_index == 4)
-    {
-        ExpAtmModel *expAtm = dynamic_cast<ExpAtmModel *>(atmModel);
-
-        if (expAtm == nullptr)
-        {
-            QMessageBox::warning(
-                this,
-                "Ошибка",
-                "Для выбранной модели преломления необходима экспоненциальная модель атмосферы.");
-            delete atmModel;
-            return;
-        }
-
-        refrModel = ui->dir_refr_sel->create_refraction_model(*expAtm);
-    }
-
-    else
-    {
-        refrModel = ui->dir_refr_sel->create_refraction_model();
-    }
-
-    CalculatedResult res = calc.calculate_direct(h_a, h_s, r, refrModel, atmModel);
-
-    delete refrModel;
-    delete atmModel;
-
-    // обратная задача
-
-    CalculatedResult res_rev;
-    res_rev.psi_d = res.psi_d;
-    res_rev.psi_g = res.psi_g + (3.14 / 180.0);
-    res_rev.d = res.d + 10;
-    double h_s_rev = h_s + 0.1 * h_s;
-
-    
-    Calculate calc_rev;
-    AtmModel *atmModel_rev = ui->rev_atm_sel->create_atmospheric_model();
-
-    if (atmModel_rev == nullptr)
-    {
-        return;
-    }
-
-    RefractionModel *refrModel_rev = nullptr;
-
-    if (refr_index_rev == 3 || refr_index_rev == 4)
-    {
-        ExpAtmModel *expAtm = dynamic_cast<ExpAtmModel *>(atmModel_rev);
-
-        if (expAtm == nullptr)
-        {
-            QMessageBox::warning(
-                this,
-                "Ошибка",
-                "Для выбранной модели преломления необходима экспоненциальная модель атмосферы.");
-            delete atmModel_rev;
-            return;
-        }
-
-        refrModel_rev = ui->rev_refr_sel->create_refraction_model(*expAtm);
-    }
-
-    else
-    {
-        refrModel_rev = ui->rev_refr_sel->create_refraction_model();
-    }
-
-    //CalculatedResult res = calc_rev.calculate_direct(h_a, h_s, r, refrModel, atmModel);*/
-
-    delete refrModel_rev;
-    delete atmModel_rev;
+    ReverseResult res_rev = inverse.model->reverse(h_a, res.psi_d, r);
 
     ui->graph->clearGraphs();
     ui->graph->clearItems();
