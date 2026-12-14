@@ -59,7 +59,7 @@
         </attribute>
         <row>
          <property name="text">
-          <string>Угол места, °</string>
+          <string>Высота цели, м</string>
          </property>
         </row>
         <row>
